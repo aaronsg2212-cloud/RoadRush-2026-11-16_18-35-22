@@ -1,16 +1,145 @@
+/*
+ * GameManager.cs
+ * 
+ * Este script se encarga de gestionar el estado del juego, incluyendo la posición del personaje y la entrada del jugador.
+ * 
+ * Todo este proyecto ha sido desarrollado por: Aaron Sabaté Guillén
+ * Fuentes de ayuda utilizadas: Principalmente Tutoriales de unity de youtube i otros donde se recrea este mismo juego., repositorios de github de proyectos externos, documentacion oficial,
+ * solucion de errores "extrañós", dudas, agilización de algunos procesos i busquedas de información con IA.
+ * Modelos 3d opensource. (Si da tiempo se sustituiran por modelos propios o otros diferentes)
+*/
+
+/*
+Datos de C# importantes:
+Coroutines: Son funciones que permiten ejecutar código de manera asíncrona, es decir, que pueden pausar su ejecución y reanudarla en un momento posterior. 
+SerializeField: Es un atributo que permite que una variable privada sea visible y editable en el Inspector de Unity. Esto es útil para ajustar parámetros del juego sin tener que modificar el código.
+Header: Permite agrupar variables en el inspector de unity con un nombre identificativo. Sirve para mantener una buena organización.
+*/
+
+//rutinas animaciones, movimiento
+using System.Collections;
+//colecciones genericas de unity
 using UnityEngine;
 
-public class NewMonoBehaviourScript : MonoBehaviour
-{
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
+//inputs del jugador
+using UnityEngine.InputSystem;
+
+public class GameManager : MonoBehaviour {
+  [Header("Game objects")]
+  [SerializeField] private Transform character;
+  [SerializeField] private Transform characterModel;
+
+  [Header("Game parameters")]
+  [SerializeField] private float moveDuration = 0.2f;
+
+  enum GameState {
+    Ready,
+    Moving,
+    Dead
+  }
+  private GameState gameState;
+  private Vector2Int characterPos;
+
+  void Awake() {
+    //Inicia todo el estado inicial del juego.
+    NewLevel();
+  }
+
+  private void NewLevel() {
+    //para que el personaje pueda moverse.
+    gameState = GameState.Ready;
+
+    //reiniciamos la posicion del personaje.
+    characterPos = new Vector2Int(0, -1);
+    character.position = new Vector3(0, 0.2f, -1);
+  }
+
+  private bool InStartArea(Vector2Int location) {
+    // Posibilidad de poder moverse por toda el area de iniciar.
+    if ((location.y > -5) && (location.y < 0) && (location.x > -6) && (location.x < 6)) {
+      return true;
+    }
+    return false;
+  }
+
+  // Update se llama 1 vez por frame. Sirve para actualizar la posicion del personaje y el estado del juego.
+  void Update() {
+    //Solo vamos a cojer el input del jugador si el estado del juego es "Ready".
+    if (gameState == GameState.Ready) {
+      Vector2Int moveDirection = Vector2Int.zero;
+
+      //if para evitar movimiento diagonal.
+      if (Keyboard.current.upArrowKey.wasPressedThisFrame) {
+        character.localRotation = Quaternion.identity;
+        moveDirection.y = 1;
+      } else if (Keyboard.current.downArrowKey.wasPressedThisFrame) {
+        character.localRotation = Quaternion.Euler(0, 180, 0);
+        moveDirection.y = -1;
+      } else if (Keyboard.current.leftArrowKey.wasPressedThisFrame) {
+        character.localRotation = Quaternion.Euler(0, -90, 0);
+        moveDirection.x = -1;
+      } else if (Keyboard.current.rightArrowKey.wasPressedThisFrame) {
+        character.localRotation = Quaternion.Euler(0, 90, 0);
+        moveDirection.x = 1;
+      }
+
+      // Si el jugador ha pulsado una tecla de movimiento, calculamos la nueva posición y la validamos.
+      if (moveDirection != Vector2Int.zero) {
+        Vector2Int destination = characterPos + moveDirection;
+        // En este caso, solo permitimos que el jugador se mueva dentro del área de inicio ya que no hay obstaculos.
+        if (InStartArea(destination)) {
+          // Si la nueva posición es válida, actualizamos la posición del personaje.
+          characterPos = destination;
+          // Llamamos a la rutina para mover al objeto del personaje a la nueva posición.
+          StartCoroutine(MoveCharacter());
+        }
+      }
+    }
+  }
+
+  private IEnumerator MoveCharacter() {
+    gameState = GameState.Moving;
+    float elapsedTime = 0f;
+
+    //La altura "yHeight" cambia dependiendo si el personaje esta en la hierba o en la carretera.
+    float yHeight = 0.2f;
+
+    Vector3 startPos = character.position;
+    Vector3 endPos = new(characterPos.x, yHeight, characterPos.y);
+
+    //Guardamos la rotacion inicial del modelo del personaje.
+    Quaternion startRotation = characterModel.localRotation;
+
+    while (elapsedTime < moveDuration) {
+      //Calculamos el porcentaje de la animacion que se ha completado.
+      float percent = elapsedTime / moveDuration;
+
+      //actualizamos la posicion del personaje.
+      Vector3 newPos = Vector3.Lerp(startPos, endPos, percent);
+
+      //Hacemos que el personaje salte formando un arco durante el movimiento.
+      newPos.y = yHeight + (0.5f * Mathf.Sin(Mathf.PI * percent));
+      character.position = newPos;
+
+      //Actualizamos la rotacion del modelo del personaje.
+      Vector3 rotation = characterModel.localRotation.eulerAngles;
+      characterModel.localRotation = Quaternion.Euler(-5f * Mathf.PI * Mathf.Cos(Mathf.PI * percent), rotation.y, rotation.z);
+
+      //actualizamos el tiempo transcurrido "elapsedTime".
+      elapsedTime += Time.deltaTime;
+
+      yield return null;
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+    // Aseguramos que el personaje llegue exactamente a la posición final.
+    character.position = endPos;
+    characterModel.localRotation = startRotation;
+
+
+    //nos aseguramos de que el estado del juego siga siendo "Moving" al final.
+    // si estamos muertos no queremos cambiar el estado a "Ready" ya que el juego ha terminado.
+    if (gameState == GameState.Moving) {
+      gameState = GameState.Ready;
     }
+  }
 }
