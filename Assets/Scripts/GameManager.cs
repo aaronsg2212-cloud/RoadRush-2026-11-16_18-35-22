@@ -18,6 +18,8 @@ Header: Permite agrupar variables en el inspector de unity con un nombre identif
 
 //rutinas animaciones, movimiento
 using System.Collections;
+//colecciones genericas (List, HashSet...)
+using System.Collections.Generic;
 //colecciones genericas de unity
 using UnityEngine;
 
@@ -28,9 +30,14 @@ public class GameManager : MonoBehaviour {
   [Header("Game objects")]
   [SerializeField] private Transform character;
   [SerializeField] private Transform characterModel;
+  [SerializeField] private Transform terrainHolder;
+
+  [Header("Terrain objects")]
+  [SerializeField] private Grass grassPrefab;
 
   [Header("Game parameters")]
   [SerializeField] private float moveDuration = 0.2f;
+  [SerializeField] private int spawnDistance = 20;
 
   enum GameState {
     Ready,
@@ -39,6 +46,8 @@ public class GameManager : MonoBehaviour {
   }
   private GameState gameState;
   private Vector2Int characterPos;
+  private int spawnLocation;
+  private List<(float terrainHeight, HashSet<int> locations)> obstacles = new();
 
   void Awake() {
     //Inicia todo el estado inicial del juego.
@@ -52,6 +61,27 @@ public class GameManager : MonoBehaviour {
     //reiniciamos la posicion del personaje.
     characterPos = new Vector2Int(0, -1);
     character.position = new Vector3(0, 0.2f, -1);
+
+    //eliminamos todo el terreno
+    obstacles.Clear();
+    foreach (Transform child in terrainHolder) {
+      Destroy(child.gameObject);
+    }
+
+    //reiniciamos el nivel i regenramos todo
+    spawnLocation = 0;
+    for (int i = 0; i < spawnDistance; i++) {
+      SpawnObstacle();
+    }
+  }
+
+  private void SpawnObstacle() {
+    // Crea suelo a la altura de 0.2f.
+    Grass grass = Instantiate(grassPrefab, terrainHolder);
+    obstacles.Add((0.2f, grass.Init(spawnLocation)));
+
+    // actualiza la nueva posicion de spawn.
+    spawnLocation++;
   }
 
   private bool InStartArea(Vector2Int location) {
@@ -86,15 +116,30 @@ public class GameManager : MonoBehaviour {
       // Si el jugador ha pulsado una tecla de movimiento, calculamos la nueva posición y la validamos.
       if (moveDirection != Vector2Int.zero) {
         Vector2Int destination = characterPos + moveDirection;
-        // En este caso, solo permitimos que el jugador se mueva dentro del área de inicio ya que no hay obstaculos.
-        if (InStartArea(destination)) {
+        // Permitimos moverse por el área de inicio, o por el terreno generado siempre que la casilla no tenga un obstáculo.
+        if (InStartArea(destination) || ((destination.y >= 0) && !obstacles[destination.y].locations.Contains(destination.x))) {
           // Si la nueva posición es válida, actualizamos la posición del personaje.
           characterPos = destination;
           // Llamamos a la rutina para mover al objeto del personaje a la nueva posición.
           StartCoroutine(MoveCharacter());
         }
+
+        // Generamos nuevo terreno si hace falta, para que siempre haya terreno por delante del personaje.
+        while (obstacles.Count < (characterPos.y + spawnDistance)) {
+          SpawnObstacle();
+        }
       }
     }
+
+    // La camara sigue al personaje con un desplazamiento de (+2, 4, -3).
+    Vector3 cameraPosition = new(character.position.x + 2, 4, character.position.z - 3);
+
+    // Limitamos el movimiento de la camara en el eje x.
+    // Solo sigue al personaje mientras esta entre -3 y +3.
+    // Como el desplazamiento de la camara es +2, la posicion x de la camara va de -1 a +5.
+    cameraPosition.x = Mathf.Clamp(cameraPosition.x, -1, 5);
+
+    Camera.main.transform.position = cameraPosition;
   }
 
   private IEnumerator MoveCharacter() {
@@ -134,7 +179,6 @@ public class GameManager : MonoBehaviour {
     // Aseguramos que el personaje llegue exactamente a la posición final.
     character.position = endPos;
     characterModel.localRotation = startRotation;
-
 
     //nos aseguramos de que el estado del juego siga siendo "Moving" al final.
     // si estamos muertos no queremos cambiar el estado a "Ready" ya que el juego ha terminado.

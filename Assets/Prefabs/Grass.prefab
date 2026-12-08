@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5896931254703735445}
+  - component: {fileID: -4790279313397789556}
   m_Layer: 0
   m_Name: Grass
   m_TagString: Untagged
@@ -40,6 +41,19 @@ Transform:
   - {fileID: 6618414256508074153}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &-4790279313397789556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6392302210673697228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd8e0de89e7eb6447b7ae1d1a11b761e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Grass
+  treePrefab: {fileID: 2468014954805250774, guid: 210d89153b38c88458ebff9fbdbaed30, type: 3}
 --- !u!1 &6689503470449388591
 GameObject:
   m_ObjectHideFlags: 0
