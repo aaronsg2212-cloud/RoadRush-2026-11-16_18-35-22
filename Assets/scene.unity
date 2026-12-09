@@ -2845,6 +2845,7 @@ MonoBehaviour:
   characterModel: {fileID: 1130260781}
   terrainHolder: {fileID: 586566920}
   grassPrefab: {fileID: -4790279313397789556, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
+  roadPrefab: {fileID: 7078780796597658362, guid: 66e0ce9b7c006244d879bf6afc1e6eb5, type: 3}
   moveDuration: 0.2
   spawnDistance: 20
 --- !u!1001 &1273769449

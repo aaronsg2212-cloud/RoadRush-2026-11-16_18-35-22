@@ -34,7 +34,9 @@ public class GameManager : MonoBehaviour {
 
   [Header("Terrain objects")]
   [SerializeField] private Grass grassPrefab;
-
+  //añadimos otra variable para la carretera, ya que es un obstaculo diferente a la hierba.
+  [SerializeField] private Road roadPrefab;
+  
   [Header("Game parameters")]
   [SerializeField] private float moveDuration = 0.2f;
   [SerializeField] private int spawnDistance = 20;
@@ -76,10 +78,19 @@ public class GameManager : MonoBehaviour {
   }
 
   private void SpawnObstacle() {
-    // Crea suelo a la altura de 0.2f.
-    Grass grass = Instantiate(grassPrefab, terrainHolder);
-    obstacles.Add((0.2f, grass.Init(spawnLocation)));
+    
+    // Aumentamos la probabilidad de que aparezca una carretera a medida que avanzamos en el juego.
+    float roadProbability = Mathf.Lerp(0.5f, 0.9f, spawnLocation / 250f);
 
+    if (Random.value < roadProbability) {
+      // Creamos la carretera a la altura de 0.1f.
+      Road road = Instantiate(roadPrefab, terrainHolder);
+      obstacles.Add((0.1f, road.Init(spawnLocation)));
+    } else {
+      // Crea suelo a la altura de 0.2f.
+      Grass grass = Instantiate(grassPrefab, terrainHolder);
+      obstacles.Add((0.2f, grass.Init(spawnLocation)));
+    }
     // actualiza la nueva posicion de spawn.
     spawnLocation++;
   }
@@ -148,6 +159,10 @@ public class GameManager : MonoBehaviour {
 
     //La altura "yHeight" cambia dependiendo si el personaje esta en la hierba o en la carretera.
     float yHeight = 0.2f;
+    if (characterPos.y >= 0) {
+      yHeight = obstacles[characterPos.y].terrainHeight;
+    }
+
 
     Vector3 startPos = character.position;
     Vector3 endPos = new(characterPos.x, yHeight, characterPos.y);
