@@ -803,13 +803,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 234500735}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0.38302222, y: -0.38302222, z: 0.17860618, w: 0.82139385}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+  m_LocalEulerAnglesHint: {x: 50, y: -50, z: 0}
 --- !u!1001 &264643796
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1419,6 +1419,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
   m_PrefabInstance: {fileID: 526793520}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &586566919
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 586566920}
+  m_Layer: 0
+  m_Name: TerrainHolder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &586566920
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 586566919}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &698669426
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1933,7 +1964,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1813305287}
   - {fileID: 264643797}
   - {fileID: 303598918}
   - {fileID: 1127830676}
@@ -2613,7 +2643,7 @@ Camera:
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 90
-  orthographic: 0
+  orthographic: 1
   orthographic size: 5
   m_Depth: -1
   m_CullingMask:
@@ -2638,13 +2668,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1192918753}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.21664205, y: 0.41363323, z: -0.10201779, w: -0.8783884}
-  m_LocalPosition: {x: 7.9637284, y: 4.7558436, z: -6.458013}
+  m_LocalRotation: {x: 0.33682406, y: -0.16317599, z: 0.059391193, w: 0.92541665}
+  m_LocalPosition: {x: 2, y: 4, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 40, y: -20, z: 0}
 --- !u!114 &1192918757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2813,7 +2843,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
   character: {fileID: 1694538524}
   characterModel: {fileID: 1130260781}
+  terrainHolder: {fileID: 586566920}
+  grassPrefab: {fileID: -4790279313397789556, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
   moveDuration: 0.2
+  spawnDistance: 20
 --- !u!1001 &1273769449
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4222,68 +4255,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.3, y: 0.5, z: 0.5}
   m_Center: {x: 0, y: 0.3, z: 0.05}
---- !u!1001 &1813305286
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 866402396}
-    m_Modifications:
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6392302210673697228, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-      propertyPath: m_Name
-      value: Grass
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
---- !u!4 &1813305287 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5896931254703735445, guid: f9774c8a66d626e0a8d75354c4980c79, type: 3}
-  m_PrefabInstance: {fileID: 1813305286}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1908526483
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4761,3 +4732,4 @@ SceneRoots:
   - {fileID: 866402396}
   - {fileID: 1694538524}
   - {fileID: 1225529596}
+  - {fileID: 586566920}
