@@ -47,6 +47,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9325b14aa7262334782b6e5c0233b3c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Road
+  vehicles:
+  - {fileID: 57365929161692959, guid: dc98ab5e14e9a2b4394d94ee76dd33bb, type: 3}
+  - {fileID: 387042172145499319, guid: 492239223b3be9b44a3df447d3b454d3, type: 3}
+  - {fileID: 6242570123331644271, guid: 535dc41e03cc72a45b8e351bf99ce95b, type: 3}
+  - {fileID: 5722006317674583961, guid: 70379213f78c8314bbab9ef54ccad776, type: 3}
 --- !u!1 &6689503470449388591
 GameObject:
   m_ObjectHideFlags: 0

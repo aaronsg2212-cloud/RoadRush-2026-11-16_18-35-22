@@ -31,6 +31,8 @@ public class GameManager : MonoBehaviour {
   [SerializeField] private Transform character;
   [SerializeField] private Transform characterModel;
   [SerializeField] private Transform terrainHolder;
+  //añadimos una variable para el texto de la puntuacion.
+  [SerializeField] private TMPro.TextMeshProUGUI scoreText;
 
   [Header("Terrain objects")]
   [SerializeField] private Grass grassPrefab;
@@ -50,6 +52,8 @@ public class GameManager : MonoBehaviour {
   private Vector2Int characterPos;
   private int spawnLocation;
   private List<(float terrainHeight, HashSet<int> locations)> obstacles = new();
+// Variable para la puntuacion del jugador.
+  private int score;
 
   void Awake() {
     //Inicia todo el estado inicial del juego.
@@ -63,6 +67,11 @@ public class GameManager : MonoBehaviour {
     //reiniciamos la posicion del personaje.
     characterPos = new Vector2Int(0, -1);
     character.position = new Vector3(0, 0.2f, -1);
+    character.GetComponent<Character>().Reset();
+    
+    //reiniciamos la puntuacion.
+    score = 0;
+    scoreText.text = "0";
 
     //eliminamos todo el terreno
     obstacles.Clear();
@@ -133,6 +142,10 @@ public class GameManager : MonoBehaviour {
           characterPos = destination;
           // Llamamos a la rutina para mover al objeto del personaje a la nueva posición.
           StartCoroutine(MoveCharacter());
+          if ((destination.y + 1) > score) {
+            score = destination.y + 1;
+            scoreText.text = $"{score}";
+          }
         }
 
         // Generamos nuevo terreno si hace falta, para que siempre haya terreno por delante del personaje.
@@ -140,6 +153,11 @@ public class GameManager : MonoBehaviour {
           SpawnObstacle();
         }
       }
+    }
+
+    //Atajo temporal para reiniciar el juego si se muere
+    if (gameState == GameState.Dead && Keyboard.current.spaceKey.wasPressedThisFrame) {
+      NewLevel();
     }
 
     // La camara sigue al personaje con un desplazamiento de (+2, 4, -3).
@@ -200,5 +218,9 @@ public class GameManager : MonoBehaviour {
     if (gameState == GameState.Moving) {
       gameState = GameState.Ready;
     }
+  }
+  public void PlayerCollision() {
+  // Cuando chocamos cambiamos el estado del juego a "Dead" para que no se pueda mover el personaje.
+    gameState = GameState.Dead;
   }
 }
