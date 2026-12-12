@@ -51,7 +51,8 @@ public class GameManager : MonoBehaviour {
   private GameState gameState;
   private Vector2Int characterPos;
   private int spawnLocation;
-  private List<(float terrainHeight, HashSet<int> locations)> obstacles = new();
+  //guardamos tambien el objeto (obj) de cada fila de terreno, para poder destruirlo mas adelante cuando ya este lejos.
+  private List<(float terrainHeight, HashSet<int> locations, GameObject obj)> obstacles = new();
 // Variable para la puntuacion del jugador.
   private int score;
 
@@ -94,11 +95,17 @@ public class GameManager : MonoBehaviour {
     if (Random.value < roadProbability) {
       // Creamos la carretera a la altura de 0.1f.
       Road road = Instantiate(roadPrefab, terrainHolder);
-      obstacles.Add((0.1f, road.Init(spawnLocation)));
+      //guardamos tambien el objeto de la carretera en la lista.
+      obstacles.Add((0.1f, road.Init(spawnLocation), road.gameObject));
+      //le ponemos nombre al objeto (posicion + tipo) para identificarlo facilmente en la jerarquia de Unity.
+      road.gameObject.name = $"{spawnLocation} - Road";
     } else {
       // Crea suelo a la altura de 0.2f.
       Grass grass = Instantiate(grassPrefab, terrainHolder);
-      obstacles.Add((0.2f, grass.Init(spawnLocation)));
+      //guardamos tambien el objeto de la hierba en la lista.
+      obstacles.Add((0.2f, grass.Init(spawnLocation), grass.gameObject));
+      //le ponemos nombre al objeto (posicion + tipo) para identificarlo facilmente en la jerarquia de Unity.
+      grass.gameObject.name = $"{spawnLocation} - Grass";
     }
     // actualiza la nueva posicion de spawn.
     spawnLocation++;
@@ -151,6 +158,20 @@ public class GameManager : MonoBehaviour {
         // Generamos nuevo terreno si hace falta, para que siempre haya terreno por delante del personaje.
         while (obstacles.Count < (characterPos.y + spawnDistance)) {
           SpawnObstacle();
+
+          //Destruimos el terreno antiguo a medida que avanzamos, asi no mantenemos en memoria todo lo que ya hemos recorrido.
+          //"oldIndex" es la fila que ha quedado a "spawnDistance" casillas por detras del personaje.
+          int oldIndex = characterPos.y - spawnDistance;
+          //solo la destruimos si existe (indice valido) y si no ha sido destruida ya.
+          if ((oldIndex >= 0) && (obstacles[oldIndex].obj != null)) {
+            Destroy(obstacles[oldIndex].obj);
+          }
+        }
+
+        //Si el jugador retrocede demasiado (mas de 10 casillas por detras de su mejor puntuacion) termina la partida.
+        //Esto evita que vuelva a zonas donde terreno ya esta destruido.
+        if (characterPos.y < (score - 10)) {
+          character.GetComponent<Character>().Kill(character.transform.position + new Vector3(0, 0.2f, 0.5f));
         }
       }
     }
