@@ -26,6 +26,9 @@ using UnityEngine;
 //inputs del jugador
 using UnityEngine.InputSystem;
 
+//para cambiar de escena (volver al menu)
+using UnityEngine.SceneManagement;
+
 public class GameManager : MonoBehaviour {
   [Header("Game objects")]
   [SerializeField] private Transform character;
@@ -180,6 +183,11 @@ public class GameManager : MonoBehaviour {
     if (gameState == GameState.Dead && Keyboard.current.spaceKey.wasPressedThisFrame) {
       NewLevel();
     }
+    
+    //Si estamos muertos, con Escape volvemos al menu.
+    if (gameState == GameState.Dead && Keyboard.current.escapeKey.wasPressedThisFrame) {
+      SceneManager.LoadScene(0);
+    }
 
     // La camara sigue al personaje con un desplazamiento de (+2, 4, -3).
     Vector3 cameraPosition = new(character.position.x + 2, 4, character.position.z - 3);
@@ -241,7 +249,44 @@ public class GameManager : MonoBehaviour {
     }
   }
   public void PlayerCollision() {
-  // Cuando chocamos cambiamos el estado del juego a "Dead" para que no se pueda mover el personaje.
+    //si ya estamos muertos no hacemos nada, asi la partida solo se registra una vez.
+    if (gameState == GameState.Dead) return;
+
+    // Cuando chocamos cambiamos el estado del juego a "Dead" para que no se pueda mover el personaje.
     gameState = GameState.Dead;
+
+    //guardamos el resultado en el perfil. Como invitado no se guarda nada.
+    Sessio.RegistrarPartida(score);
+  }
+    //estilo del texto de la interfaz (se crea una sola vez).
+  private GUIStyle estilHud;
+
+  //OnGUI dibuja una interfaz sencilla encima del juego: quien juega y la pantalla de muerte.
+  void OnGUI() {
+    if (estilHud == null) {
+      estilHud = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
+      estilHud.normal.textColor = Color.white;
+    }
+    estilHud.fontSize = Screen.height / 30;
+
+    //abajo a la izquierda mostramos con que perfil se esta jugando.
+    estilHud.alignment = TextAnchor.LowerLeft;
+    string quien = Sessio.EsInvitat ? "Invitado (no se guarda el progreso)" : $"{Sessio.PerfilActiu.nom}  |  Record: {Sessio.PerfilActiu.record}";
+    GUI.Label(new Rect(15, 0, Screen.width, Screen.height - 10), quien, estilHud);
+
+    //pantalla de muerte: fondo oscuro con la puntuacion y las opciones.
+    if (gameState == GameState.Dead) {
+      GUI.color = new Color(0, 0, 0, 0.6f);
+      GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+      GUI.color = Color.white;
+
+      string text = $"HAS MUERTO\n\nPuntuacion: {Sessio.UltimaDistancia}";
+      if (Sessio.NouRecord) text += "\nNUEVO RECORD!";
+      text += "\n\nESPACIO: jugar de nuevo\nESC: volver al menu";
+      if (!string.IsNullOrEmpty(Sessio.Missatge)) text += $"\n\nAVISO: {Sessio.Missatge}";
+
+      estilHud.alignment = TextAnchor.MiddleCenter;
+      GUI.Label(new Rect(0, 0, Screen.width, Screen.height), text, estilHud);
+    }
   }
 }
